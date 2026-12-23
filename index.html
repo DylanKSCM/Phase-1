@@ -64,6 +64,7 @@
   .skill p { margin: 0; color: var(--muted); font-size: 14.5px; }
   footer { padding-block: 32px 48px; color: var(--muted); font-size: 14px; }
   .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .shot { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; margin: 0 0 20px; display: block; }
 </style>
 </head>
 <body>
@@ -74,7 +75,8 @@
     <h1>Dylan Krpan</h1>
     <p class="lede">I build the systems that take retail operations from manual exports and spreadsheets to unattended pipelines, data guardrails, and dashboards leaders actually use, across Sun Com Mobile's 600-store retail wireless network.</p>
     <div class="links">
-      <a class="btn primary" href="#code">See the code</a>
+      <a class="btn primary" href="#control-tower">Start here</a>
+      <a class="btn" href="#code">See the code</a>
       <a class="btn" href="when-success-was-wrong.html">Read a case study</a>
       <a class="btn" href="https://www.linkedin.com/in/dylan-krpan-91a28392/" target="_blank" rel="noopener">LinkedIn</a>
       <a class="btn" href="https://github.com/DylanKSCM">GitHub</a>
@@ -87,16 +89,21 @@
     </div>
   </header>
 
+  <section id="control-tower">
+    <h2>Start here: the supply chain control tower</h2>
+    <p class="sub">One page that shows a leader what needs a decision today, what it's worth and what happens if they wait. It runs on a made-up company with planted problems, so I can show what it catches and what it misses.</p>
+    <a href="https://dylankscm.github.io/supply-chain-control-tower/"><img class="shot" src="control-tower.png" width="1366" height="768" alt="Open the live demo. The morning page: the first decision on top, then shelves about to run out beside missing shipments to claim"></a>
+    <div class="links">
+      <a class="btn primary" href="https://dylankscm.github.io/supply-chain-control-tower/">Try the live demo</a>
+      <a class="btn" href="how-much-does-it-miss.html">Read the case study</a>
+      <a class="btn" href="https://github.com/DylanKSCM/supply-chain-control-tower">See the code</a>
+    </div>
+  </section>
+
   <section id="code">
     <h2>Code you can open</h2>
-    <p class="sub">The control tower is a new project on a made-up company. The rest are public versions of tools I built. Company details are removed and all data is made up.</p>
+    <p class="sub">These are public versions of tools I built. Company details are removed and all data is made up.</p>
     <div class="grid">
-      <article class="card">
-        <span class="tag">Building now</span>
-        <h3><a href="https://github.com/DylanKSCM/supply-chain-control-tower">Supply chain control tower</a></h3>
-        <p class="problem">Shows a leader what needs a decision today and what it's worth, and publishes what it catches and misses. <a href="https://dylankscm.github.io/supply-chain-control-tower/">Try the live demo</a></p>
-        <div class="chips"><span class="chip">Python</span><span class="chip">JavaScript</span></div>
-      </article>
       <article class="card">
         <span class="tag">Forecasting</span>
         <h3><a href="https://github.com/DylanKSCM/daily-forecast-recon-pipeline">Self-checking forecast refresh</a></h3>

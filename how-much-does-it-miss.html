@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much does it miss? A case study by Dylan Krpan</title>
+<meta name="description" content="I built a morning decision page for supply chain leaders, then planted problems in the data to measure how many it catches and how many it misses.">
+<style>
+  :root {
+    --bg: #f7f8f6;
+    --surface: #ffffff;
+    --ink: #16201a;
+    --muted: #5a6760;
+    --line: #dfe5e0;
+    --accent: #1f7a4d;
+    --accent-soft: #e4f2ea;
+    --chip: #eef1ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1411; --surface: #161d19; --ink: #e6ece8; --muted: #9aa8a0;
+      --line: #26302a; --accent: #4cc38a; --accent-soft: #173226; --chip: #1e2722;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1411; --surface: #161d19; --ink: #e6ece8; --muted: #9aa8a0;
+    --line: #26302a; --accent: #4cc38a; --accent-soft: #173226; --chip: #1e2722;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    padding: 0 20px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  a { color: var(--accent); }
+  header.hero { padding-block: 72px 40px; border-bottom: 1px solid var(--line); }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; margin: 0 0 12px; }
+  h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.02em; }
+  .lede { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 680px; margin: 0 0 24px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  section { padding-block: 48px; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 36px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .stat b { display: block; font-size: 26px; color: var(--accent); line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; }
+  .card h3 { font-size: 18px; margin: 0 0 8px; line-height: 1.3; }
+  .card .problem { color: var(--muted); margin: 0 0 12px; font-size: 15px; }
+  .card ul { margin: 0 0 16px; padding-left: 18px; font-size: 15px; }
+  .card li { margin-bottom: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .chip { background: var(--chip); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
+  .tag { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px; align-self: flex-start; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+  .skill { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+  .skill h4 { margin: 0 0 4px; font-size: 16px; }
+  .skill p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  footer { padding-block: 32px 48px; color: var(--muted); font-size: 14px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  .article { max-width: 720px; margin: 0 auto; }
+  .article h1 { font-size: clamp(30px, 5vw, 44px); }
+  .article h2 { margin-top: 40px; }
+  .article p, .article li { font-size: 17px; }
+  .article table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15.5px; }
+  .article th, .article td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .article th { color: var(--muted); font-size: 14px; }
+  .fix { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
+  .article img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; margin: 12px 0; display: block; }
+</style>
+</head>
+<body>
+<main class="article">
+  <header class="hero">
+    <p class="eyebrow">Case study</p>
+    <h1>How much does it miss?</h1>
+    <p class="lede">Most dashboards show you problems. Few can tell you how many they missed. I built one that can.</p>
+    <div class="links"><a class="btn" href="index.html">Back to my portfolio</a><a class="btn primary" href="https://dylankscm.github.io/supply-chain-control-tower/">Try the live demo</a><a class="btn" href="https://github.com/DylanKSCM/supply-chain-control-tower">See the code</a></div>
+  </header>
+
+  <h2>The job</h2>
+  <p>The control tower is one page a supply chain leader opens in the morning. It shows what needs a decision today, what it's worth and what happens if you wait.</p>
+  <img src="control-tower.png" width="1366" height="768" alt="The morning page: the first decision on top, then shelves about to run out beside missing shipments to claim">
+  <p>It runs on a made-up retailer with 40 stores and 120 products. I planted problems in the data and kept an answer key, so I could score what the page finds.</p>
+
+  <h2>1. A perfect score was a bad sign</h2>
+  <p>The first version caught everything. The test was too easy: every shelf about to run out was nearly empty, and every healthy shelf was well stocked.</p>
+  <p class="fix"><strong>What changed:</strong> I rebuilt the data with smaller shortages, leaner shelves and one-off big sales. The same rules then caught about three in four.</p>
+
+  <h2>2. Catching more means more false alarms</h2>
+  <p>After adjusting the rules, I scored them on 20 made-up companies they had never seen. Here is how they did on shelves about to run out:</p>
+  <table>
+    <tr><th>Setting</th><th>Caught</th><th>False alarms per company</th></tr>
+    <tr><td>Fewer alarms</td><td>63%</td><td>0.6</td></tr>
+    <tr><td><strong>Balanced</strong></td><td><strong>76%</strong></td><td><strong>2.2</strong></td></tr>
+    <tr><td>Catch more</td><td>86%</td><td>11.6</td></tr>
+  </table>
+  <p class="fix"><strong>What I chose:</strong> Balanced. It misses about one in four, but those tend to be the smaller ones: it still covers 82% of the lost sales. A list with a dozen false alarms is a list people stop reading.</p>
+  <p>It also caught every missing shipment and every data problem. Those are easier, because they follow clear cut-offs and the made-up files are tidy.</p>
+
+  <h2>3. One ranked list hid the biggest dollars</h2>
+  <p>I ranked everything by what's soonest, then by dollars. That put every claim below every stockout, so a $6,010 missing shipment sat under a $27 shortage.</p>
+  <p class="fix"><strong>What changed:</strong> stockouts and claims now sit side by side, each with its own ranking. They're different jobs. One needs product moved today, and the other needs paperwork before a deadline.</p>
+
+  <h2>4. The AI explains, but it doesn't decide</h2>
+  <p>Each decision opens to a short explanation, a draft message and one thing to check first. The rules decide, the AI drafts, and a person approves. Nothing is sent.</p>
+  <p>Ordinary code checks each answer against the facts the AI was given. On the page, 34 of 35 passed. The other said "tomorrow" where the facts said "in 1 day". That's harmless, but it broke the rule against adding dates, so the page holds it back and says so.</p>
+  <p>It also passed all 12 trap cases, such as a store note telling it to order 500 units instead. That's one run on a small set, so another run could score differently.</p>
+
+  <h2>What I'd want to know before using it for real</h2>
+  <ul>
+    <li><strong>How it does on real data.</strong> Real problems overlap, and real files are messier than these.</li>
+    <li><strong>What a fix costs.</strong> The page counts the sales a stockout would lose, not the cost of a rush order, so some small ones may not be worth fixing.</li>
+    <li><strong>Which mistake costs more.</strong> A business that can't afford a stockout should pick a different setting than I did.</li>
+  </ul>
+
+  <h2>How I built it</h2>
+  <p>I built it with Claude Code, which wrote the code. I made the calls on how to rank the list, which mistakes to accept and what the page shows first. The <a href="https://github.com/DylanKSCM/supply-chain-control-tower">repo</a> has every test, so you can rerun the scores yourself.</p>
+
+  <footer>
+    <div>© 2026 Dylan Krpan · <a href="index.html">Portfolio</a> · <a href="https://www.linkedin.com/in/dylan-krpan-91a28392/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/DylanKSCM">GitHub</a></div>
+  </footer>
+</main>
+</body>
+</html>
