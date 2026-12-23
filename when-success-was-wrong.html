@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When "success" was wrong: a case study by Dylan Krpan</title>
+<meta name="description" content="A daily forecasting job reported success while its results were wrong, three different ways. What broke, what I changed, and the checks I use now.">
+<style>
+  :root {
+    --bg: #f7f8f6;
+    --surface: #ffffff;
+    --ink: #16201a;
+    --muted: #5a6760;
+    --line: #dfe5e0;
+    --accent: #1f7a4d;
+    --accent-soft: #e4f2ea;
+    --chip: #eef1ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1411; --surface: #161d19; --ink: #e6ece8; --muted: #9aa8a0;
+      --line: #26302a; --accent: #4cc38a; --accent-soft: #173226; --chip: #1e2722;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1411; --surface: #161d19; --ink: #e6ece8; --muted: #9aa8a0;
+    --line: #26302a; --accent: #4cc38a; --accent-soft: #173226; --chip: #1e2722;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    padding: 0 20px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  a { color: var(--accent); }
+  header.hero { padding-block: 72px 40px; border-bottom: 1px solid var(--line); }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; margin: 0 0 12px; }
+  h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.02em; }
+  .lede { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 680px; margin: 0 0 24px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  section { padding-block: 48px; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 36px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .stat b { display: block; font-size: 26px; color: var(--accent); line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; }
+  .card h3 { font-size: 18px; margin: 0 0 8px; line-height: 1.3; }
+  .card .problem { color: var(--muted); margin: 0 0 12px; font-size: 15px; }
+  .card ul { margin: 0 0 16px; padding-left: 18px; font-size: 15px; }
+  .card li { margin-bottom: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .chip { background: var(--chip); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
+  .tag { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px; align-self: flex-start; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+  .skill { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+  .skill h4 { margin: 0 0 4px; font-size: 16px; }
+  .skill p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  footer { padding-block: 32px 48px; color: var(--muted); font-size: 14px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  .article { max-width: 720px; margin: 0 auto; }
+  .article h1 { font-size: clamp(30px, 5vw, 44px); }
+  .article h2 { margin-top: 40px; }
+  .article p, .article li { font-size: 17px; }
+  .article table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15.5px; }
+  .article th, .article td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .article th { color: var(--muted); font-size: 14px; }
+  .fix { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
+</style>
+</head>
+<body>
+<main class="article">
+  <header class="hero">
+    <p class="eyebrow">Case study</p>
+    <h1>When "success" was wrong</h1>
+    <p class="lede">I automated a daily forecasting refresh for a multi-store retailer. Then it told me everything was fine when it wasn't, three times, each for a different reason.</p>
+    <div class="links"><a class="btn" href="index.html">Back to my portfolio</a><a class="btn primary" href="https://github.com/DylanKSCM/daily-forecast-recon-pipeline">See the code</a></div>
+  </header>
+
+  <h2>The job</h2>
+  <p>Eight forecasting workbooks decide what stores order. Each one needs fresh stock, sales and open-order data every day. By hand, that was about two hours of copying and pasting. Automated, it runs up to four times a day and takes about ten minutes to review.</p>
+  <p>The time saved came with a new risk. When you paste data yourself, you see it. When a job does it, you see one word: success.</p>
+
+  <h2>1. The job ran, but a tab was empty</h2>
+  <p>In July, one sales tab came back with no data. Every report still said it had updated, because each step had finished without an error. "Finished" and "worked" were the same thing to the job.</p>
+  <p class="fix"><strong>What changed:</strong> one tab without fresh data now makes the whole run show as stale, by name, no matter how many steps finished.</p>
+
+  <h2>2. The file was open, so nothing was saved</h2>
+  <p>A week later, a workbook had been left open in Excel. The job couldn't write to it, so it skipped it and reported success. The file kept the previous day's numbers, and this happened two days in a row.</p>
+  <p class="fix"><strong>What changed:</strong> a file that can't be refreshed counts as stale, the same as an empty one. The reason doesn't matter to the person ordering from it.</p>
+
+  <h2>3. The data was fresh, and the answer was still wrong</h2>
+  <p>This was the one that changed how I build. In October the data was on time and complete. But two sheets used different names for the same product type, so a lookup between them failed. It didn't raise an error. It returned nothing, and the formulas turned that into an order of zero.</p>
+  <p>In one accessory workbook, two of the three product categories were selling and ordering nothing. I can't say how long that had been true, because every run had reported success.</p>
+  <p class="fix"><strong>What changed:</strong> after each refresh, a separate check now asks whether the orders make sense. If a category is selling and ordering zero, it says so.</p>
+
+  <h2>Then the check was wrong too</h2>
+  <p>The first version of that check found its columns by position. A column was removed, everything shifted by one, and the check raised eight failures on workbooks that were fine.</p>
+  <p>A check that cries wolf gets ignored, which makes it worse than having none. It now finds columns by name, and if one is missing it reports that instead of guessing.</p>
+
+  <h2>What I use now</h2>
+  <p>I ask three questions of any automated job, in this order:</p>
+  <table>
+    <tr><th>Question</th><th>What it catches</th></tr>
+    <tr><td>Did it run?</td><td>Crashes and missed schedules</td></tr>
+    <tr><td>Did fresh data arrive?</td><td>Empty tabs, late exports, files that couldn't be saved</td></tr>
+    <tr><td>Does the answer make sense?</td><td>Broken lookups, zeros that should be orders, outdated prices</td></tr>
+  </table>
+  <p>It's easy to stop at the first question. The problems that were hardest to see were in the third.</p>
+
+  <h2>See it work</h2>
+  <p>The <a href="https://github.com/DylanKSCM/daily-forecast-recon-pipeline">forecast pipeline</a> has a demo with a late export, a mismatched product name and an outdated price planted in made-up data, so you can watch the checks catch them. The <a href="https://github.com/DylanKSCM/scheduled-routine-health-board">health board</a> applies the same idea to every scheduled job in one place.</p>
+
+  <footer>
+    <div>© 2026 Dylan Krpan · <a href="index.html">Portfolio</a> · <a href="https://www.linkedin.com/in/dylan-krpan-91a28392/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/DylanKSCM">GitHub</a></div>
+  </footer>
+</main>
+</body>
+</html>
