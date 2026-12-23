@@ -74,7 +74,7 @@
     <h1>Dylan Krpan</h1>
     <p class="lede">I build the systems that take retail operations from manual exports and spreadsheets to unattended pipelines, data guardrails, and dashboards leaders actually use, across Sun Com Mobile's 600-store retail wireless network.</p>
     <div class="links">
-      <a class="btn primary" href="#projects">See the work</a>
+      <a class="btn primary" href="#code">See the code</a>
       <a class="btn" href="https://www.linkedin.com/in/dylan-krpan-91a28392/" target="_blank" rel="noopener">LinkedIn</a>
       <a class="btn" href="https://github.com/DylanKSCM">GitHub</a>
     </div>
@@ -86,9 +86,58 @@
     </div>
   </header>
 
+  <section id="code">
+    <h2>Code you can open</h2>
+    <p class="sub">Public versions of tools I built. Company details are removed and all data is made up.</p>
+    <div class="grid">
+      <article class="card">
+        <span class="tag">Forecasting</span>
+        <h3><a href="https://github.com/DylanKSCM/daily-forecast-recon-pipeline">Self-checking forecast refresh</a></h3>
+        <p class="problem">Refreshes daily forecast workbooks, then checks its own work so stale data can't pass as fresh.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Excel</span></div>
+      </article>
+      <article class="card">
+        <span class="tag">Inventory</span>
+        <h3><a href="https://github.com/DylanKSCM/accessory-stock-balancing">Store stock balancing</a></h3>
+        <p class="problem">Finds overstocked and understocked stores and proposes transfers before anything new is bought.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">JavaScript</span></div>
+      </article>
+      <article class="card">
+        <span class="tag">Monitoring</span>
+        <h3><a href="https://github.com/DylanKSCM/scheduled-routine-health-board">Scheduled job health board</a></h3>
+        <p class="problem">One board for every scheduled job and AI routine, with verdicts that don't trust a clean exit.</p>
+        <div class="chips"><span class="chip">PowerShell</span></div>
+      </article>
+      <article class="card">
+        <span class="tag">Design system</span>
+        <h3><a href="https://github.com/DylanKSCM/single-file-dashboard-kit">Single-file dashboard kit</a></h3>
+        <p class="problem">Cards, tables, themes and motion for dashboards that live in one offline HTML file.</p>
+        <div class="chips"><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">Python</span></div>
+      </article>
+      <article class="card">
+        <span class="tag">Tooling</span>
+        <h3><a href="https://github.com/DylanKSCM/windows-task-runner">Windows task runner</a></h3>
+        <p class="problem">Runs scheduled jobs with no pop-up window, logs each run and passes the exit code through.</p>
+        <div class="chips"><span class="chip">Python</span></div>
+      </article>
+      <article class="card">
+        <span class="tag">AI agents</span>
+        <h3><a href="https://github.com/DylanKSCM/sanitize-and-publish-agent">Sanitize and publish agent</a></h3>
+        <p class="problem">Turns internal work into a clean public repo, with leak scans and a person approving each step.</p>
+        <div class="chips"><span class="chip">Claude Code</span></div>
+      </article>
+      <article class="card">
+        <span class="tag">AI agents</span>
+        <h3><a href="https://github.com/DylanKSCM/claude-prompt-coach">Prompt coach</a></h3>
+        <p class="problem">Rewrites plain requests as better prompts and teaches prompting vocabulary along the way.</p>
+        <div class="chips"><span class="chip">Claude Code</span></div>
+      </article>
+    </div>
+  </section>
+
   <section id="projects">
     <h2>Selected projects</h2>
-    <p class="sub">Built for internal use at Sun Com Mobile. Descriptions are generalized; no company data, code, or systems are shared here.</p>
+    <p class="sub">Built for internal use at Sun Com Mobile. These descriptions are generalized and share no company data.</p>
 
     <div class="grid">
 
@@ -178,18 +227,6 @@
       </article>
 
       <article class="card">
-        <span class="tag">Tooling</span>
-        <h3>Browser session resilience</h3>
-        <p class="problem">Idle logouts and background-tab throttling kept breaking long unattended runs.</p>
-        <ul>
-          <li>Userscript keep-alive that clicks only verified session-timeout prompts and backs off when content security policy blocks it</li>
-          <li>Launcher that starts Chrome with background throttling disabled</li>
-          <li>Page patches so hidden tabs still render modern micro-frontends</li>
-        </ul>
-        <div class="chips"><span class="chip">JavaScript</span><span class="chip">Tampermonkey</span><span class="chip">Chrome flags</span></div>
-      </article>
-
-      <article class="card">
         <span class="tag">Design system</span>
         <h3>Reusable dashboard components</h3>
         <p class="problem">A growing set of dashboards needed one look and one consistent confidentiality notice.</p>
@@ -209,7 +246,7 @@
     <p class="sub">The through-lines across this work.</p>
     <div class="skills">
       <div class="skill"><h4>AI agents in production</h4><p>Runbooks, persistent memory, failure alerts, and human-in-the-loop stop points.</p></div>
-      <div class="skill"><h4>Automating hard web UIs</h4><p>React/MUI widgets, trusted vs. synthetic events, throttling, and session keep-alive.</p></div>
+      <div class="skill"><h4>Automating hard web UIs</h4><p>React/MUI widgets, custom dropdowns and date pickers, and collecting finished files.</p></div>
       <div class="skill"><h4>Data integrity by design</h4><p>In-file timestamp checks, coverage validation, safe de-dup and back-fill.</p></div>
       <div class="skill"><h4>ETL → dashboards</h4><p>Messy exports into clean, offline, single-file dashboards with pandas and vanilla JS.</p></div>
       <div class="skill"><h4>Rules engines</h4><p>Config-driven, dry-run by default, and tested.</p></div>
@@ -219,7 +256,7 @@
 
   <footer>
     <div>© 2026 Dylan Krpan · <a href="https://www.linkedin.com/in/dylan-krpan-91a28392/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/DylanKSCM">github.com/DylanKSCM</a></div>
-    <div class="note">Project descriptions are generalized summaries of internal work; no proprietary code or data is published.</div>
+    <div class="note">Project descriptions are generalized summaries of internal work. Public repos are sanitized versions with made-up data.</div>
   </footer>
 
 </div>
